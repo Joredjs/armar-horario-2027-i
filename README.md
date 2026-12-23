@@ -5,9 +5,9 @@ Asistente para armar opciones de horario del semestre 2027-I. Contestas unas pre
 **Es una herramienta no oficial.** Confirma siempre las materias, los grupos y los prerrequisitos en el SIA antes de inscribir.
 
 ## Datos
-- Horarios y cupos: transcritos de la programación 2027-1 (versión 5, 19 de octubre de 2026).
-- Prerrequisitos: verificados en el SIA el 20 de diciembre de 2026. Las materias con asterisco (`*`) piden prerrequisito o no se pudieron verificar.
-- Los cupos y grupos pueden cambiar cuando se abra la inscripción.
+- Horarios, cupos y profesores: transcritos de la programación 2027-1 y comparados con el PDF grupo por grupo.
+- Prerrequisitos: revisados en el SIA el 23 de diciembre de 2026. Las materias con asterisco (`*`) tienen prerrequisito según el SIA, o no aparecen en su catálogo y por eso su prerrequisito no está verificado. La herramienta no asume nada de estas últimas.
+- La herramienta ofrece entre 3 y 6 materias en total.
 
 ## Privacidad
 Todo ocurre en tu navegador. La página no envía ni guarda datos tuyos.

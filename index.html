@@ -51,6 +51,7 @@
   .gridpick .c:hover{background:#e7f0f9}
   .gridpick .c.on{background:var(--bad);border-color:var(--bad)}
   .gridpick .c.soft{background:#f0b429;border-color:#d99a14}
+  .gridpick .c.pref{background:#2e9e5b;border-color:#23814a}
   .gridpick .c.eng.on{background:#6b6f78;border-color:#6b6f78}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 14px;margin:18px 0;box-shadow:var(--sh);break-inside:avoid}
   .card h3{margin:0 0 3px;font-size:19px;color:var(--brand)}
@@ -66,10 +67,12 @@
   .blk{position:absolute;left:2px;right:2px;border-radius:6px;padding:3px 5px;color:#fff;overflow:hidden;font-size:11px;line-height:1.2;box-shadow:0 1px 2px rgba(0,0,0,.22)}
   .blk b{display:block;font-size:12px}
   .blk.eng{background:#6b6f78!important;border:1px dashed #fff}
+  .blk.bp{background:repeating-linear-gradient(45deg,#cdeed8 0 6px,#e1f6e8 6px 12px)!important;color:#1f6b3d;border:none;box-shadow:none}
   .blk.bs{background:repeating-linear-gradient(45deg,#fbe3a6 0 6px,#fdeebf 6px 12px)!important;color:#8a6a10;border:none;box-shadow:none}
   .blk.bl{background:repeating-linear-gradient(45deg,#e5e2d8 0 6px,#efece3 6px 12px)!important;color:#777;border:none;box-shadow:none}
   .note{font-size:13.5px;color:#4a4636;background:var(--warnbg);border-left:4px solid var(--warn);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0}
   .note b{color:#3a3320}
+  .note.good{background:#eaf7ee;border-left-color:#2e9e5b}
   table{border-collapse:collapse;width:100%;font-size:13.5px;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--sh)}
   td,th{padding:8px 10px;border-bottom:1px solid #e9edf2;text-align:left;vertical-align:top}
   tr:nth-child(odd) td{background:#fafbfc}
@@ -92,7 +95,7 @@
   .brush{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
   .brush button{font-family:inherit;font-size:14.5px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center;box-shadow:var(--sh)}
   .brush button.on{border-color:var(--brand2);background:var(--soft);box-shadow:0 0 0 1px var(--brand2) inset}
-  .sw{width:14px;height:14px;border-radius:4px;display:inline-block}.sw.hard{background:var(--bad)}.sw.soft{background:#f0b429}
+  .sw{width:14px;height:14px;border-radius:4px;display:inline-block}.sw.hard{background:var(--bad)}.sw.soft{background:#f0b429}.sw.pref{background:#2e9e5b}
   .chips b{display:block;font-size:13px;color:#425061;margin:10px 0 3px}
   .chips h4{margin:16px 0 2px;font-size:14.5px;color:var(--ink)}.chips .hint{font-size:13px;color:var(--muted);margin:0 0 4px}
   details.pd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:9px 0;box-shadow:var(--sh)}
@@ -166,7 +169,7 @@ const AREAS={
 };
 const TOTALES=[3,4,5,6];   // materias en total que se ofrecen (tope de carga elegido por el autor; el tope real de la universidad no está verificado)
 const ACOTAR_MIN=25;   // la pantalla "Acotar" aparece cuando hay más combinaciones de materias que esto (cifra propia)
-const newS=()=>({pend:[],eng:null,engKnown:null,engBlocks:{},total:null,ii:[],upto:null,areas:[],want:[],excl:[],profs:{},early:'ok',virt:null,blocked:{},soft:{},brush:'hard',crit:[],freeDays:[],ref:[]});
+const newS=()=>({pend:[],eng:null,engKnown:null,engBlocks:{},total:null,ii:[],upto:null,areas:[],want:[],excl:[],profs:{},early:'ok',virt:null,blocked:{},soft:{},pref:{},brush:'hard',crit:[],freeDays:[],ref:[]});
 let S=newS();
 const PHASE={welcome:'Inicio',pend:'Tu semestre',eng:'Tu semestre',engk:'Tu semestre',engg:'Tu semestre',total:'Tu semestre',ii:'Tus materias',adel:'Tus materias',areas:'Tus materias',virt:'Tus materias',want:'Tus materias',excl:'Tus materias',cDias:'Preferencias',freeDays:'Preferencias',cCuando:'Preferencias',cEvitar:'Preferencias',cResp:'Preferencias',cOrden:'Preferencias',blocked:'Tu horario',prof:'Últimos ajustes',acotar:'Últimos ajustes'};
 const topbar=()=>`<header class="top"><span class="brand">Armar horario</span><span class="tag">Sociología · 2027-I</span></header>`;
@@ -263,15 +266,16 @@ function metricsFast(sel){
   const fd=S.freeDays||[]; for(let i=0;i<fd.length;i++) if(m[fd[i]])freeMiss++;
   return {gaps,end,am,pm,e7,days,lone2,maxh,freeMiss,cu};
 }
+function prefMask(){ const m=[0,0,0,0,0]; Object.keys(S.pref||{}).forEach(k=>{ const [d,h]=k.split('-').map(Number); m[d]|=1<<(h-H0); }); return m; }
 function softMask(){ const m=[0,0,0,0,0]; Object.keys(S.soft||{}).forEach(k=>{ const [d,h]=k.split('-').map(Number); m[d]|=1<<(h-H0); }); return m; }
-let PSET=null, ASET=null, SOFTM=null;
+let PSET=null, ASET=null, SOFTM=null, PREFM=null;
 function vecOf(sel,B){
   const M=metricsFast(sel), ps=PSET||new Set(PRIO()), as=ASET||new Set(AREA_CODES()), profs=S.profs, rb=RELAX.blocked;
-  const sm=SOFTM||softMask(); let pen=0,np=0,na=0,nast=0,lv=0,cr=0,bp=0,sp=0;
+  const sm=SOFTM||softMask(), pm=PREFM||prefMask(); let pen=0,np=0,na=0,nast=0,lv=0,cr=0,bp=0,sp=0,wp=0;
   for(let i=0;i<sel.length;i++){ const c=sel[i][0], gi=sel[i][1], p=profs[c];
     if(p&&C[c].g[gi][2]!==p)pen++; if(ps.has(c))np++; if(as.has(c))na++; if(ASTC[c])nast++; lv+=C[c].lvl; cr+=C[c].cr;
-    const g=GM[c][gi]; if(rb){ for(let d=0;d<5;d++)bp+=pc(g[d]&B[d]); } for(let d=0;d<5;d++) if(sm[d]) sp+=pc(g[d]&sm[d]); }
-  const v=[bp, (S.early==='evitar'||(S.early==='no'&&RELAX.early))?M.e7:0, -np, pen, -na, sp];
+    const g=GM[c][gi]; if(rb){ for(let d=0;d<5;d++)bp+=pc(g[d]&B[d]); } for(let d=0;d<5;d++){ if(sm[d]) sp+=pc(g[d]&sm[d]); if(pm[d]) wp+=pc(g[d]&pm[d]); } }
+  const v=[bp, (S.early==='evitar'||(S.early==='no'&&RELAX.early))?M.e7:0, -np, pen, -na, sp-wp];
   S.crit.forEach(k=>{
     v.push(k==='e7'?M.e7:k==='days'?M.days:k==='spread'?-M.days:k==='load'?M.maxh:k==='free'?M.freeMiss:k==='lone2'?M.lone2:k==='gaps'?M.gaps:k==='end'?M.end:k==='am'?-M.am:k==='pm'?-M.pm:k==='bk'?-backupsCount(sel,B):-M.cu);
   });
@@ -319,11 +323,11 @@ function attempt(B){
    }
   }
   if(V.length&&V[0].sel.length===0) V=[];
-  PSET=new Set(PRIO()); ASET=new Set(AREA_CODES()); SOFTM=softMask();
+  PSET=new Set(PRIO()); ASET=new Set(AREA_CODES()); SOFTM=softMask(); PREFM=prefMask();
   V.forEach(v=>{v.vec=vecOf(v.sel,B); v.fam=v.sel.map(x=>x[0]).sort().join('|');});
   V.sort((a,b)=>{for(let i=0;i<a.vec.length;i++){if(a.vec[i]!==b.vec[i])return a.vec[i]-b.vec[i];}return 0;});
   got=0; const appear={}; for(const v of V){const n=v.sel.filter(([c])=>PSET.has(c)).length; if(n>got)got=n; v.sel.forEach(([c,gi])=>{(appear[c]=appear[c]||new Set()).add(C[c].g[gi][2]);});}
-  PSET=null; ASET=null; SOFTM=null;
+  PSET=null; ASET=null; SOFTM=null; PREFM=null;
   const sl=slice(V);
   return {all:V,appear,top:sl.top,rest:sl.rest,nfam:sl.nfam,nfam0:sl.nfam,nvar:V.length,capped,B,wanted,got,shortBy};
 }
@@ -384,7 +388,8 @@ function weekHTML(sel,B){
   const axis='<div class="axis">'+Array.from({length:H1-H0+1},(_,i)=>`<span style="top:${i*PX}px">${H0+i}</span>`).join('')+'</div>';
   const cols=DAYS.map((n,d)=>{
     let b='';
-    const SB=softMask();
+    const SB=softMask(), PB=prefMask();
+    for(let h=H0;h<H1;h++){ if(PB[d]&(1<<(h-H0))&&!(B[d]&(1<<(h-H0)))&&!(SB[d]&(1<<(h-H0)))) b+=`<div class="blk bp" style="top:${(h-H0)*PX}px;height:${PX-2}px"></div>`; }
     for(let h=H0;h<H1;h++){ if(SB[d]&(1<<(h-H0))&&!(B[d]&(1<<(h-H0)))) b+=`<div class="blk bs" style="top:${(h-H0)*PX}px;height:${PX-2}px"></div>`; }
     for(let h=H0;h<H1;h++){ if(B[d]&(1<<(h-H0))){ const isE=S.engBlocks[d+'-'+h]; b+=`<div class="blk ${isE?'eng':'bl'}" style="top:${(h-H0)*PX}px;height:${PX-2}px">${isE?'<b style="font-size:10px">Inglés</b>':''}</div>`; } }
     sel.forEach(([c,gi])=>C[c].g[gi][1].filter(s=>s[0]===d).forEach(([_,s,e])=>{
@@ -397,6 +402,8 @@ function cardHTML(v,n){
   let miss='';
   { const SB=softMask(); const l=[]; v.sel.forEach(([c,gi])=>C[c].g[gi][1].forEach(([d,s,e])=>{ for(let h=s;h<e;h++) if(SB[d]&(1<<(h-H0)))l.push(DAYS[d]+' '+h); }));
     if(l.length) miss+='<div class="note"><b>Cae en horas que preferías evitar:</b> '+[...new Set(l)].slice(0,8).join(', ')+'.</div>'; }
+  { const PB=prefMask(); const l=[]; v.sel.forEach(([c,gi])=>C[c].g[gi][1].forEach(([d,s,e])=>{ for(let h=s;h<e;h++) if(PB[d]&(1<<(h-H0)))l.push(DAYS[d]+' '+h); }));
+    if(l.length) miss+='<div class="note good"><b>Tiene clase en horas que preferías:</b> '+[...new Set(l)].slice(0,8).join(', ')+'.</div>'; }
   const rel=[];
   if(RES.relax&&RES.relax.blocked){ const l=[]; v.sel.forEach(([c,gi])=>C[c].g[gi][1].forEach(([d,s,e])=>{for(let h=s;h<e;h++){if(RES.B[d]&(1<<(h-H0)))l.push(DAYS[d]+' '+h);}})); if(l.length)rel.push('cruza con horas que marcaste como ocupadas ('+[...new Set(l)].slice(0,6).join(', ')+')'); }
   if(RES.relax&&RES.relax.virt){ const l=v.sel.filter(([c])=>C[c].virt&&S.virt===false&&!S.pend.includes(c)).map(([c])=>C[c].n); if(l.length)rel.push('es virtual ('+l.join(', ')+')'); }
@@ -468,7 +475,7 @@ function screen0(id){
   if(id==='excl'||id==='want') return pickList(id);
   if(id==='virt') return `<h2>¿Aceptas materias virtuales?</h2><p class="sub">Son de 4 horas seguidas en la tarde (16 a 20) y tienen solo 15 cupos.</p><div class="cards">`+
     opt('Sí','',S.virt===true,`act('virt',true)`)+opt('No','',S.virt===false,`act('virt',false)`)+`</div>`;
-  if(id==='blocked') return `<h2>¿Hay horas en las que no puedes o prefieres no tener clase?</h2><p class="sub">Opcional. Elige cómo marcar y luego toca o arrastra las casillas, o toca el nombre de un día o de una hora para marcar toda la fila.</p><div class="brush"><button data-b="hard" class="${brush()==='hard'?'on':''}" onclick="act('brush','hard')"><i class="sw hard"></i>No puedo</button><button data-b="soft" class="${brush()==='soft'?'on':''}" onclick="act('brush','soft')"><i class="sw soft"></i>Prefiero evitar</button></div><p class="sub" style="font-size:13.5px;margin:2px 0 10px"><b>No puedo:</b> esas horas no se usarán. <b>Prefiero evitar:</b> se usan solo si hace falta, y van primero las opciones con menos de esas horas.</p><div class="adj"><span class="sub" style="margin:6px 4px 0 0">Atajos:</span><button class="mini" onclick="act('quick','man')">Todas las mañanas (7 a 12)</button><button class="mini" onclick="act('quick','alm')">Almuerzo (12 a 14)</button><button class="mini" onclick="act('quick','tar')">Todas las tardes (14 a 20)</button><button class="mini" onclick="act('quick','noc')">Después de las 18</button><button class="mini" onclick="act('clear')">Limpiar todo</button></div>`+pickGrid('blocked');
+  if(id==='blocked') return `<h2>¿Hay horas en las que no puedes, prefieres evitar o prefieres tener clase?</h2><p class="sub">Opcional. Elige cómo marcar y luego toca o arrastra las casillas, o toca el nombre de un día o de una hora para marcar toda la fila.</p><div class="brush"><button data-b="hard" class="${brush()==='hard'?'on':''}" onclick="act('brush','hard')"><i class="sw hard"></i>No puedo</button><button data-b="soft" class="${brush()==='soft'?'on':''}" onclick="act('brush','soft')"><i class="sw soft"></i>Prefiero evitar</button><button data-b="pref" class="${brush()==='pref'?'on':''}" onclick="act('brush','pref')"><i class="sw pref"></i>Prefiero tener clase</button></div><p class="sub" style="font-size:13.5px;margin:2px 0 10px"><b>No puedo:</b> esas horas no se usarán. <b>Prefiero evitar:</b> se usan solo si hace falta, y van primero las opciones con menos de esas horas. <b>Prefiero tener clase:</b> van primero las opciones con más clases en esas horas. Pesa igual que «prefiero evitar»: una hora preferida compensa una evitada.</p><div class="adj"><span class="sub" style="margin:6px 4px 0 0">Atajos:</span><button class="mini" onclick="act('quick','man')">Todas las mañanas (7 a 12)</button><button class="mini" onclick="act('quick','alm')">Almuerzo (12 a 14)</button><button class="mini" onclick="act('quick','tar')">Todas las tardes (14 a 20)</button><button class="mini" onclick="act('quick','noc')">Después de las 18</button><button class="mini" onclick="act('clear')">Limpiar todo</button></div>`+pickGrid('blocked');
   if(CGR[id]){ const g=CGR[id]; const none=g.none||'Me da igual'; const hide=hiddenKeys(); const ks=g.keys.filter(k=>!hide.includes(k)); const nh=g.keys.length-ks.length;
     return `<h2>${g.q}</h2><p class="sub">${g.sub}${nh?' Oculté lo que contradice tu respuesta sobre los días.':''}</p><div class="cards">`+ks.map(k=>opt(CRIT[k][0],CRIT[k][1],S.crit.includes(k),`act('crit','${k}')`)).join('')+opt(none,'',!g.keys.some(k=>S.crit.includes(k)),`act('critnone','${id}')`)+`</div>`; }
   if(id==='cOrden') return `<h2>¿Cuál va primero?</h2><p class="sub">Ordena por importancia lo que elegiste: lo de arriba pesa más. Usa las flechas para moverlo.</p>`+
@@ -476,13 +483,13 @@ function screen0(id){
   if(id==='freeDays') return `<h2>¿Hay días en que prefieras no ir a la universidad?</h2><p class="sub">Opcional. Puedes marcar varios.</p><div class="cards">`+DAYS.map((n,d)=>opt(n,'',S.freeDays.includes(d),`act('freeDays',${d})`)).join('')+opt('Ninguno en particular','',S.freeDays.length===0,`act('freeDays','')`)+`</div>`;
   return '';
 }
-const cellState=k=>S.blocked[k]?'hard':((S.soft||{})[k]?'soft':'');
+const cellState=k=>S.blocked[k]?'hard':((S.soft||{})[k]?'soft':((S.pref||{})[k]?'pref':''));
 const brush=()=>S.brush||'hard';
-function setCell(k,st){ delete S.blocked[k]; if(S.soft)delete S.soft[k]; if(st==='hard')S.blocked[k]=true; else if(st==='soft'){ (S.soft=S.soft||{})[k]=true; } }
+function setCell(k,st){ delete S.blocked[k]; if(S.soft)delete S.soft[k]; if(S.pref)delete S.pref[k]; if(st==='hard')S.blocked[k]=true; else if(st==='soft'){ (S.soft=S.soft||{})[k]=true; } else if(st==='pref'){ (S.pref=S.pref||{})[k]=true; } }
 function pickGrid(kind){
   const T=kind==='eng'?S.engBlocks:S.blocked;
   let h='<div class="gridpick" id="gp"><div class="hd"></div>'+DAYS.map((d,i)=>`<div class="hd tap" onclick="act('line','${kind}:d${i}')">${d}</div>`).join('');
-  for(let hr=H0;hr<H1;hr++){ h+=`<div class="hr tap" onclick="act('line','${kind}:h${hr}')">${hr}</div>`; for(let d=0;d<5;d++){ const k=d+'-'+hr; h+=`<div class="c ${kind==='eng'?'eng':''} ${T[k]?'on':''} ${kind==='blocked'&&(S.soft||{})[k]&&!T[k]?'soft':''}" data-k="${k}" data-kind="${kind}"></div>`; } }
+  for(let hr=H0;hr<H1;hr++){ h+=`<div class="hr tap" onclick="act('line','${kind}:h${hr}')">${hr}</div>`; for(let d=0;d<5;d++){ const k=d+'-'+hr; h+=`<div class="c ${kind==='eng'?'eng':''} ${T[k]?'on':''} ${kind==='blocked'&&(S.soft||{})[k]&&!T[k]?'soft':''} ${kind==='blocked'&&(S.pref||{})[k]&&!T[k]?'pref':''}" data-k="${k}" data-kind="${kind}"></div>`; } }
   return h+'</div>';
 }
 let painting=null;
@@ -495,7 +502,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('.c[data-k]'); if
 function paint(c){
   const k=c.dataset.k;
   if(painting.eng){ if(painting.on){S.engBlocks[k]=true;c.classList.add('on');} else {delete S.engBlocks[k];c.classList.remove('on');} }
-  else { setCell(k,painting.on?brush():''); c.classList.toggle('on',cellState(k)==='hard'); c.classList.toggle('soft',cellState(k)==='soft'); }
+  else { setCell(k,painting.on?brush():''); c.classList.toggle('on',cellState(k)==='hard'); c.classList.toggle('soft',cellState(k)==='soft'); c.classList.toggle('pref',cellState(k)==='pref'); }
   schedCount();
 }
 
@@ -529,7 +536,7 @@ function act(what,a,b){
   else if(what==='critnone'){ const g=CGR[a]; S.crit=S.crit.filter(x=>!g.keys.includes(x)); }
   else if(what==='mv'){ const i=S.crit.indexOf(a), j=i+b; if(i>=0&&j>=0&&j<S.crit.length){ [S.crit[i],S.crit[j]]=[S.crit[j],S.crit[i]]; } }
   else if(what==='freeDays'){ if(a==='')S.freeDays=[]; else toggleIn(S.freeDays,a); if(S.freeDays.length&&!S.crit.includes('free'))S.crit.push('free'); if(!S.freeDays.length)S.crit=S.crit.filter(x=>x!=='free'); }
-  else if(what==='clear'){ S.blocked={}; S.soft={}; }
+  else if(what==='clear'){ S.blocked={}; S.soft={}; S.pref={}; }
   else if(what==='brush'){ S.brush=a; }
   else if(what==='line'){ const [kind,sp]=a.split(':'); const cells=[]; if(sp[0]==='d'){ for(let h=H0;h<H1;h++)cells.push(sp.slice(1)+'-'+h); } else { for(let d=0;d<5;d++)cells.push(d+'-'+sp.slice(1)); } applyCells(kind,cells); }
   else if(what==='quick'){ const [h0,h1]=QUICK[a]; const cells=[]; for(let d=0;d<5;d++)for(let h=h0;h<h1;h++)cells.push(d+'-'+h); applyCells('blocked',cells); }
@@ -589,7 +596,7 @@ function resultHTML(){
   return h;
 }
 function orderLine(){
-  const l=[]; if(PRIO().length)l.push('las materias que elegiste'); if(Object.values(S.profs).some(Boolean))l.push('tus profesores'); if((S.areas||[]).length)l.push('tus temas'); if(Object.keys(S.soft||{}).length)l.push('evitar las horas que marcaste como «prefiero evitar»');
+  const l=[]; if(PRIO().length)l.push('las materias que elegiste'); if(Object.values(S.profs).some(Boolean))l.push('tus profesores'); if((S.areas||[]).length)l.push('tus temas'); { const na_=Object.keys(S.soft||{}).length, np_=Object.keys(S.pref||{}).length; if(na_&&np_)l.push('evitar las horas «prefiero evitar» y tener clase en las «prefiero tener clase» (pesan igual)'); else if(na_)l.push('evitar las horas que marcaste como «prefiero evitar»'); else if(np_)l.push('tener clase en las horas que marcaste como «prefiero tener clase»'); }
   S.crit.forEach(k=>l.push(CRIT[k][0].charAt(0).toLowerCase()+CRIT[k][0].slice(1)));
   return l.length?`<p class="sub noprint">Ordené por (de más a menos importante): ${l.map((x,i)=>`<b>${i+1}.</b> ${x}`).join(' &nbsp; ')}</p>`:''; }
 let PRE=null,PRESIG='';
